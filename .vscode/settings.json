@@ -5,5 +5,16 @@
           "connectionString": "mongodb://admin:mongodb@localhost:27017"
       }
   ],
-  "mdb.showOverviewPageAfterInstall": false
+  "mdb.showOverviewPageAfterInstall": false,
+  "remote.autoForwardPortsSource": "hybrid",
+  "remote.portsAttributes": {
+    "27017": {
+      "onAutoForward": "ignore",
+      "label": "MongoDB (not HTTP, don't preview)"
+    },
+    "3000": {
+      "onAutoForward": "ignore",
+      "label": "MongoDB MCP Server (not browser-facing, don't preview)"
+    }
+  }
 }
