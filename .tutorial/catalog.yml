@@ -1,0 +1,25 @@
+chapters:
+  - code:
+      - /workspace/labs/vector-search-lab.ipynb
+    id: FPvt4-qqs
+    type: 1
+    title: Vector Search
+    article: /workspace/instructions/vector-search.md
+  - code:
+      - /workspace/labs/ai-rag-lab.ipynb
+    id: 243y4-rte
+    type: 1
+    title: RAG
+    article: /workspace/instructions/rag.md
+  - code:
+      - /workspace/labs/ai-agents-lab.ipynb
+    id: iO4An-RvY
+    type: 1
+    title: AI Agents
+    article: /workspace/instructions/ai-agents.md
+  - code:
+      - /workspace/labs/agent-memory-lab.ipynb
+    id: Z8sIH-lZ0
+    type: 1
+    title: Agents with Memory
+    article: /workspace/instructions/agent-memory.md
