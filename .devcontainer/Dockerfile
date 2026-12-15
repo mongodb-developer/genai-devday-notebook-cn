@@ -2,7 +2,8 @@
 # (e.g. Tencent Cloud Studio). Bundles mongod+mongot (via mongodb-atlas-local),
 # a portable Python/Jupyter, and Node.js (for the local MongoDB MCP server used
 # by labs/ai-agents-lab.ipynb) into one image built on top of
-# mongodb/mongodb-atlas-local, which has no package manager at all.
+# mongodb/mongodb-atlas-local, which has no general-purpose package manager
+# (no dnf/apt), though it does bundle the MongoDB Database Tools and mongosh.
 
 FROM debian:bookworm-slim AS python-builder
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/*
@@ -35,6 +36,10 @@ RUN set -eux; \
 
 FROM mongodb/mongodb-atlas-local:8.0.18
 USER root
+
+# mongoimport/mongoexport/mongorestore/mongosh are already bundled in this
+# base image (/usr/bin), so there's no need to install MongoDB Database
+# Tools separately -- they're used directly below to seed the lab datasets.
 
 COPY --from=python-builder /opt/python /opt/python
 COPY --from=node-builder /opt/node /opt/node
