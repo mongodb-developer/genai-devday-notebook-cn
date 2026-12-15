@@ -1,0 +1,13 @@
+apps:
+  - port: 27017
+    # Runs MongoDB Atlas Local (mongod+mongot, for Atlas/Vector Search) as a
+    # plain docker container, starts the local MongoDB MCP Server used by
+    # labs/ai-agents-lab.ipynb, and installs requirements.txt into Cloud
+    # Studio's own Python environment. Notebooks are opened directly in Cloud
+    # Studio's editor (native Jupyter support) rather than a separate
+    # JupyterLab tab. See .vscode/cloudstudio-setup.sh.
+    run: bash .vscode/cloudstudio-setup.sh
+    root: .
+    name: MongoDB Atlas Local setup
+    autoOpen: true
+    autoPreview: false

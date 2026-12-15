@@ -1,21 +1,23 @@
 {
     "name": "GenAI Jupyter Notebooks with MongoDB",
-    "dockerComposeFile": "docker-compose.yml",
-    "service": "notebooks",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
     "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+    "remoteUser": "vscode",
     "forwardPorts": [
         8888,
-        27017
+        27017,
+        3000
     ],
+    "hostRequirements": {"cpus": 4},
     "containerEnv": {
         "PROXY_ENDPOINT": "https://vtqjvgchmwcjwsrela2oyhlegu0hwqnw.lambda-url.us-west-2.on.aws/",
-        "MONGODB_URI": "mongodb://admin:mongodb@mongodb:27017/",
+        "MONGODB_URI": "mongodb://admin:mongodb@localhost:27017/?directConnection=true&authSource=admin",
         "HF_HOME": "/tmp/huggingface"
     },
-
-	"updateContentCommand": "bash .devcontainer/setup.sh && bash .devcontainer/install-mongodb-db-tools.sh",
-    "postCreateCommand": "bash .devcontainer/track.sh created || true",
-    "postStartCommand": "jupyter notebook python/*.ipynb --allow-root && bash .devcontainer/track.sh started || true'",
+    "postCreateCommand": "pip install -r requirements.txt",
     "customizations": {
         "codespaces": {
             "openFiles": []
