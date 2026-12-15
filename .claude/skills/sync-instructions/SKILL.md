@@ -1,6 +1,6 @@
 ---
 name: sync-instructions
-description: Use when the user says the source Instruqt lab repo (mongodb-developer/devrel-instruqt-labs) has changed and the instructions/*.md files in this repo need updating, or asks to check/sync/refresh the instructions folder. Re-derives the cleaned instructions/*.md files from the private devrel-instruqt-labs assignment.md sources.
+description: Use when the user says the source Instruqt lab repo (mongodb-developer/devrel-instruqt-labs) has changed and the instructions/*.md files in this repo need updating, or asks to check/sync/refresh the instructions folder, or asks to "update to the latest version"/check for upstream changes in this repo generally. Re-derives the cleaned instructions/*.md files from the private devrel-instruqt-labs assignment.md sources, and documents the other upstream repo (mongodb-developer/genai-devday-notebooks) to check for notebook/devcontainer updates.
 ---
 
 # Sync instructions/*.md from devrel-instruqt-labs
@@ -42,3 +42,14 @@ The `instructions/*.md` files in this repo are NOT upstream content from this re
 ## Related memory
 
 See the `instructions-sources` reference memory for the canonical source URLs (useful if this file's mapping table ever goes stale).
+
+## Repositories to check when asked to "update to the latest version"
+
+This repo (`cloudstudio-singlecontainer` branch, pushed to remote `official-cn` = `mongodb-developer/genai-devday-notebook-cn`) tracks TWO independent upstream sources. "Update to latest" can mean either, or both — ask the user if it's ambiguous which they mean.
+
+| Remote/repo | What it's the source of truth for | How to check for updates |
+|---|---|---|
+| `origin` = `mongodb-developer/genai-devday-notebooks` (public) | The actual workshop content: notebooks (`labs/*.ipynb`), `requirements.txt`, `data/*.json`, the original multi-container devcontainer this branch's single-container one is adapted from. | `git fetch origin`, then `git log HEAD..origin/main --oneline` to see what's new. Rebase this branch onto it (`git rebase origin/main`) if there's new upstream work to pick up. **Never modify any `.ipynb` file** when reconciling — if upstream changed a notebook, just take their version as-is. |
+| `devrel-instruqt-labs` = `mongodb-developer/devrel-instruqt-labs` (private, SSH-clone only) | (a) The `instructions/*.md` source content — see the mapping table above. (b) The real production lab-environment build, `host-images/ai-labs/setup.sh` — the authoritative reference for how lab data seeding (`mongoimport` of `books`/`flights`/`listings`/`memories`→`procedures`) and the MongoDB MCP Server (`mongodb/mongodb-mcp-server` image, env vars, `--network host`) are supposed to work. If this script changes upstream (new dataset, different seeding order, new MCP server version/flags), `.devcontainer/start.sh` and `.vscode/cloudstudio-setup.sh` in this repo need the equivalent change. | Clone/pull into the scratchpad per the Steps above, then diff both `instruqt/ai-labs-*/01-*-lab/assignment.md` (against `instructions/*.md`) and `host-images/ai-labs/setup.sh` (against `.devcontainer/start.sh` / `.vscode/cloudstudio-setup.sh`, by eye — the logic, not a literal file diff, since these scripts are restructured for single-container/no-sudo-docker use). |
+
+`official-cn` itself is a push target, not a source — never pull "updates" from it.
