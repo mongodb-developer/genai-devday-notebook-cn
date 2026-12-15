@@ -10,6 +10,25 @@ MONGODB_URI="mongodb://admin:mongodb@localhost:27017/?directConnection=true&auth
 PROXY_ENDPOINT="https://vtqjvgchmwcjwsrela2oyhlegu0hwqnw.lambda-url.us-west-2.on.aws/"
 HF_HOME="/tmp/huggingface"
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+MONGODB_IMAGE="mongodb/mongodb-atlas-local:8.3"
+MCP_IMAGE="mongodb/mongodb-mcp-server:2.1.1"
+
+# If a container already exists but was created from an older pinned image
+# (e.g. this script bumped MONGODB_IMAGE/MCP_IMAGE since it was last run),
+# `docker start` alone would just keep running the old image forever --
+# recreate it instead so version bumps actually take effect.
+recreate_if_stale() {
+  local name="$1" image="$2"
+  if [ "$(docker ps -aq -f name="^${name}\$")" ]; then
+    current_image="$(docker inspect --format '{{.Config.Image}}' "$name")"
+    if [ "$current_image" != "$image" ]; then
+      echo "$name is running $current_image, expected $image -- recreating."
+      docker rm -f "$name" >/dev/null
+    fi
+  fi
+}
+recreate_if_stale mongodb-atlas-local "$MONGODB_IMAGE"
+recreate_if_stale mongodb-mcp "$MCP_IMAGE"
 
 # Start MongoDB Atlas Local (mongod + mongot, for Atlas/Vector Search) as a
 # single container. Idempotent so re-running on workspace restart is safe.
@@ -20,7 +39,10 @@ else
     -p 27017:27017 \
     -e MONGODB_INITDB_ROOT_USERNAME=admin \
     -e MONGODB_INITDB_ROOT_PASSWORD=mongodb \
-    mongodb/mongodb-atlas-local:8.3
+    "$MONGODB_IMAGE"
+  # A freshly recreated container has no data, so force a reseed below even
+  # if an earlier container's seeding already ran and left the marker behind.
+  rm -f "$HOME/.genai-devday-lab-data-seeded"
 fi
 
 echo "Waiting for MongoDB to accept connections on localhost:27017..."
@@ -92,7 +114,7 @@ else
     -e MDB_MCP_TRANSPORT=http \
     -e MDB_MCP_HTTP_PORT=3000 \
     -e MDB_MCP_TELEMETRY=disabled \
-    mongodb/mongodb-mcp-server:2.1.1
+    "$MCP_IMAGE"
 fi
 
 # Notebooks read MONGODB_URI/PROXY_ENDPOINT via os.environ.get(...). Jupyter
