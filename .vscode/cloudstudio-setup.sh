@@ -121,6 +121,20 @@ for profile in "$HOME/.zshrc" "$HOME/.bashrc"; do
       echo "export HF_HOME=\"$HF_HOME\""
     } >> "$profile"
   fi
+
+  # Cloud Studio appears to hard-kill running containers on a full workspace
+  # restart (no graceful shutdown, not OOM), leaving them "Exited" rather than
+  # removed. preview.yml's autoOpen is the only confirmed auto-run hook, but
+  # only fires on initial workspace open, not on every restart -- so also
+  # recover here on every new terminal, as a cheap, idempotent backstop.
+  # Backgrounded and silenced so it never blocks or clutters a fresh prompt.
+  if ! grep -q '^# Added by .vscode/cloudstudio-setup.sh for container recovery' "$profile" 2>/dev/null; then
+    {
+      echo ""
+      echo "# Added by .vscode/cloudstudio-setup.sh for container recovery"
+      echo "(docker start mongodb-atlas-local mongodb-mcp >/dev/null 2>&1 &) 2>/dev/null"
+    } >> "$profile"
+  fi
 done
 
 echo "MongoDB Atlas Local is running on localhost:27017."
