@@ -53,3 +53,12 @@ This repo (`cloudstudio-singlecontainer` branch, pushed to remote `official-cn` 
 | `devrel-instruqt-labs` = `mongodb-developer/devrel-instruqt-labs` (private, SSH-clone only) | (a) The `instructions/*.md` source content — see the mapping table above. (b) The real production lab-environment build, `host-images/ai-labs/setup.sh` — the authoritative reference for how lab data seeding (`mongoimport` of `books`/`flights`/`listings`/`memories`→`procedures`) and the MongoDB MCP Server (`mongodb/mongodb-mcp-server` image, env vars, `--network host`) are supposed to work. If this script changes upstream (new dataset, different seeding order, new MCP server version/flags), `.devcontainer/start.sh` and `.vscode/cloudstudio-setup.sh` in this repo need the equivalent change. | Clone/pull into the scratchpad per the Steps above, then diff both `instruqt/ai-labs-*/01-*-lab/assignment.md` (against `instructions/*.md`) and `host-images/ai-labs/setup.sh` (against `.devcontainer/start.sh` / `.vscode/cloudstudio-setup.sh`, by eye — the logic, not a literal file diff, since these scripts are restructured for single-container/no-sudo-docker use). |
 
 `official-cn` itself is a push target, not a source — never pull "updates" from it.
+
+## Image versions pinned in devrel-instruqt-labs's setup.sh
+
+`host-images/ai-labs/setup.sh` pins exact versions for the two Docker images this repo's own `.devcontainer/Dockerfile`, `.devcontainer/start.sh`, and `.vscode/cloudstudio-setup.sh` are built on top of. When checking "is this repo up to date," always check both pins there, not just whatever's already in this repo:
+
+- `MONGODB_IMAGE="mongodb/mongodb-atlas-local:X.Y.Z"` (a `MONGODB_IMAGE=` variable near the top of the script) — grep for `MONGODB_IMAGE` in the source script.
+- the `mongodb/mongodb-mcp-server:X.Y.Z` tag passed to `docker run` for the MCP server — grep for `mongodb-mcp-server` in the source script.
+
+As of 2026-12-16, source pins are `mongodb-atlas-local:8.3.8` and `mongodb-mcp-server:2.1.1`. This repo currently uses the floating `mongodb-atlas-local:8.3` tag (not pinned to the exact `8.3.8` patch the source uses) and `mongodb-mcp-server:2.1.1`. Note any mismatch to the user rather than silently "fixing" it — whether to track the source's exact patch version or a floating tag is a product decision, not an automatic sync.
