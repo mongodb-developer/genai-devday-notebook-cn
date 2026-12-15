@@ -20,7 +20,7 @@ else
     -p 27017:27017 \
     -e MONGODB_INITDB_ROOT_USERNAME=admin \
     -e MONGODB_INITDB_ROOT_PASSWORD=mongodb \
-    mongodb/mongodb-atlas-local:8.0.18
+    mongodb/mongodb-atlas-local:8.3
 fi
 
 echo "Waiting for MongoDB to accept connections on localhost:27017..."

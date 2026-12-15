@@ -34,7 +34,7 @@ RUN set -eux; \
     mkdir -p /opt/node; \
     tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1
 
-FROM mongodb/mongodb-atlas-local:8.0.18
+FROM mongodb/mongodb-atlas-local:8.3
 USER root
 
 # mongoimport/mongoexport/mongorestore/mongosh are already bundled in this
